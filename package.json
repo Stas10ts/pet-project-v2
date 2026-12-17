@@ -1,0 +1,12 @@
+{
+  "name": "bystry-bilet",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Быстрый билет — учебный MVP (статический сайт, сборка не нужна)",
+  "scripts": {
+    "test": "node --test tests/site.test.js"
+  },
+  "devDependencies": {
+    "jsdom": "^24.1.0"
+  }
+}

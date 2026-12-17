@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#070907">
+    <meta name="description" content="Найдите авиабилет за пару минут — выбор городов, графики цен, классы обслуживания и корзина.">
+    <title>Быстрый билет — авиабилеты без лишних шагов</title>
+    <link rel="icon" href="images/hero.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css?v=4">
+  </head>
+  <body>
+
+    <!-- ============ 1. HEADER: logo + navigation buttons ============ -->
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="#top" aria-label="Быстрый билет — главная">
+          <span class="brand-mark" aria-hidden="true">✈</span>
+          <span>быстрый<span class="brand-accent">билет</span></span>
+        </a>
+
+        <nav class="main-nav" aria-label="Основное меню">
+          <a href="#search-section">Поиск</a>
+          <a href="#popular-section">Куда лететь</a>
+          <a href="#classes-section">Классы</a>
+          <a href="#charts-section" id="nav-charts">Графики цен</a>
+        </nav>
+
+        <div class="header-actions">
+          <select class="currency-select" id="currency" aria-label="Валюта">
+            <option value="RUB">₽ Рубли</option>
+            <option value="KZT">₸ Тенге</option>
+            <option value="USD">$ Доллары</option>
+          </select>
+          <button class="btn btn-ghost" id="open-auth" type="button">Войти / Регистрация</button>
+          <button class="btn btn-ghost user-badge" id="user-badge" type="button" aria-label="Открыть профиль" hidden></button>
+          <button class="btn btn-ghost" id="logout" type="button" hidden>Выйти</button>
+          <button class="btn btn-cart" id="open-cart" type="button" aria-label="Открыть корзину">
+            🛒 Корзина <span class="cart-count" id="cart-count">0</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+
+      <!-- ============ 2. HERO + SEARCH FORM ============ -->
+      <section class="hero" id="search-section" aria-labelledby="page-title">
+        <div class="hero-copy">
+          <p class="eyebrow">✦ Путешествие начинается здесь</p>
+          <h1 id="page-title">Купите авиабилет<br>за пару минут,<br><span>без регистрации</span></h1>
+          <p class="hero-description">
+            Выберите города, даты, пассажиров и багаж — мы покажем рейсы,
+            время в пути и графики: когда и по какой цене лучше покупать.
+          </p>
+          <p class="hero-note">Регистрация необязательна: она нужна только чтобы сохранить профиль.</p>
+        </div>
+
+        <div class="search-card">
+          <div class="card-heading">
+            <div>
+              <p class="card-kicker">Найдите свой рейс</p>
+              <h2>Куда отправимся?</h2>
+            </div>
+            <span class="card-plane" aria-hidden="true">✈</span>
+          </div>
+
+          <form class="search-form" id="search-form" novalidate>
+
+            <!-- Trip type -->
+            <div class="segmented" role="radiogroup" aria-label="Тип поездки">
+              <label><input type="radio" name="tripType" value="oneway" checked><span>В одну сторону</span></label>
+              <label><input type="radio" name="tripType" value="round"><span>Туда-обратно</span></label>
+            </div>
+
+            <!-- Cities: type a name or pick from the list -->
+            <div class="route-fields">
+              <div class="field">
+                <label for="origin">Откуда
+                  <span class="tip" tabindex="0" data-tip="Нажмите на поле и выберите город из списка или начните вводить название.">?</span>
+                </label>
+                <div class="combo">
+                  <input id="origin" type="text" role="combobox" aria-expanded="false" aria-controls="origin-list" aria-autocomplete="list" placeholder="Например, Алматы" autocomplete="off">
+                  <button class="combo-toggle" type="button" tabindex="-1" aria-label="Показать список городов">▾</button>
+                  <ul class="combo-list" id="origin-list" role="listbox" hidden></ul>
+                </div>
+                <p class="field-error" id="origin-error" role="alert" hidden></p>
+              </div>
+
+              <button class="swap-button" id="swap-route" type="button" title="Поменять города местами" aria-label="Поменять города местами">⇄</button>
+
+              <div class="field">
+                <label for="destination">Куда</label>
+                <div class="combo">
+                  <input id="destination" type="text" role="combobox" aria-expanded="false" aria-controls="destination-list" aria-autocomplete="list" placeholder="Например, Стамбул" autocomplete="off">
+                  <button class="combo-toggle" type="button" tabindex="-1" aria-label="Показать список городов">▾</button>
+                  <ul class="combo-list" id="destination-list" role="listbox" hidden></ul>
+                </div>
+                <p class="field-error" id="destination-error" role="alert" hidden></p>
+              </div>
+            </div>
+
+            <!-- Dates -->
+            <div class="two-cols">
+              <div class="field">
+                <label for="departure">Туда</label>
+                <input id="departure" type="date">
+                <p class="field-error" id="departure-error" role="alert" hidden></p>
+              </div>
+              <div class="field">
+                <label for="return">Обратно
+                  <span class="tip" tabindex="0" data-tip="Нужно только для «Туда-обратно». Не раньше даты вылета.">?</span>
+                </label>
+                <input id="return" type="date" disabled>
+                <p class="field-error" id="return-error" role="alert" hidden></p>
+              </div>
+            </div>
+
+            <!-- Passengers and baggage: counters with + / - buttons -->
+            <div class="two-cols">
+              <div class="field">
+                <label>Пассажиры
+                  <span class="tip" tabindex="0" data-tip="Только взрослые, от 1 до 9 человек.">?</span>
+                </label>
+                <div class="counter">
+                  <button type="button" class="counter-btn" data-counter="passengers" data-delta="-1" aria-label="Уменьшить число пассажиров">−</button>
+                  <output id="passengers-value">1</output>
+                  <button type="button" class="counter-btn" data-counter="passengers" data-delta="1" aria-label="Увеличить число пассажиров">+</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Багаж на каждого
+                  <span class="tip" tabindex="0" data-tip="Мест багажа (до 23 кг) на одного пассажира. В бизнесе и первом классе часть багажа уже включена в билет.">?</span>
+                </label>
+                <div class="counter">
+                  <button type="button" class="counter-btn" data-counter="bags" data-delta="-1" aria-label="Уменьшить количество багажа">−</button>
+                  <output id="bags-value">0</output>
+                  <button type="button" class="counter-btn" data-counter="bags" data-delta="1" aria-label="Увеличить количество багажа">+</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Cabin class -->
+            <div class="field">
+              <label>Класс
+                <span class="tip" tabindex="0" data-tip="Что входит в каждый класс — смотрите в разделе «Классы обслуживания» ниже.">?</span>
+              </label>
+              <div class="segmented" role="radiogroup" aria-label="Класс обслуживания" id="cabin-group"></div>
+            </div>
+
+            <button class="btn btn-primary search-button" type="submit" id="search-button">Найти билеты →</button>
+            <p class="form-footnote">✓ Тестовые рейсы и цены (mock) — для учебного проекта</p>
+          </form>
+        </div>
+      </section>
+
+      <!-- ============ 3. POPULAR DESTINATIONS ============ -->
+      <section class="section" id="popular-section" aria-labelledby="popular-title">
+        <h2 id="popular-title">Куда полететь</h2>
+        <p class="section-lead">Популярные страны. Нажмите на картинку — город назначения подставится в поиск.</p>
+        <div class="dest-grid" id="dest-grid"></div>
+      </section>
+
+      <!-- ============ 3b. CLASSES: economy / business / first ============ -->
+      <section class="section" id="classes-section" aria-labelledby="classes-title">
+        <h2 id="classes-title">Классы обслуживания</h2>
+        <p class="section-lead">Чем выше класс, тем больше услуг входит в цену билета.</p>
+        <div class="classes-grid" id="classes-grid"></div>
+      </section>
+
+      <!-- ============ 4. RESULTS (hidden until the first search) ============ -->
+      <section class="section" id="results-section" aria-labelledby="results-title" hidden>
+        <div class="results-head">
+          <div>
+            <h2 id="results-title">Рейсы</h2>
+            <p class="section-lead" id="results-summary"></p>
+          </div>
+          <div class="results-tools">
+            <div class="segmented" role="radiogroup" aria-label="Сортировка">
+              <label><input type="radio" name="sort" value="price" checked><span>Дешевле</span></label>
+              <label><input type="radio" name="sort" value="duration"><span>Быстрее</span></label>
+              <label><input type="radio" name="sort" value="departure"><span>Раньше</span></label>
+            </div>
+            <button class="btn btn-ghost" id="change-search" type="button">Изменить поиск</button>
+          </div>
+        </div>
+        <div class="flights" id="flights-list"></div>
+      </section>
+
+      <!-- ============ 5. PRICE CHARTS (hidden until the first search) ============ -->
+      <section class="section" id="charts-section" aria-labelledby="charts-title" hidden>
+        <h2 id="charts-title">Графики цен</h2>
+        <p class="section-lead" id="charts-summary"></p>
+        <div class="chart-toolbar">
+          <div class="chart-tabs" id="chart-tabs" role="group" aria-label="Период графика"></div>
+          <button class="btn btn-ghost" id="chart-split" type="button" aria-pressed="false">Разделить график</button>
+        </div>
+        <div id="charts-area"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>Быстрый билет · учебный MVP (AI core Leonov). Все рейсы, цены и курсы валют — тестовые (mock).</p>
+      <p>Фото направлений — Википедия / Wikimedia Commons (свободные лицензии).</p>
+    </footer>
+
+    <!-- ============ 6. CART WINDOW ============ -->
+    <dialog id="cart-dialog" aria-labelledby="cart-title">
+      <div class="dialog-head">
+        <h2 id="cart-title">Корзина</h2>
+        <button class="icon-btn" type="button" data-close="cart-dialog" aria-label="Закрыть корзину">✕</button>
+      </div>
+      <p class="demo-notice">⚠ Демо-версия: билеты купить нельзя, оплата картой недоступна.</p>
+      <p class="form-message" id="checkout-message" role="alert" hidden></p>
+      <div id="cart-items"></div>
+      <div class="cart-footer">
+        <p class="cart-total">Итого: <strong id="cart-total">0 ₽</strong></p>
+        <div class="cart-buttons">
+          <button class="btn btn-ghost" id="clear-cart" type="button">Очистить</button>
+          <button class="btn btn-primary" id="checkout" type="button">Перейти к оплате</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- ============ 7. REGISTRATION / LOGIN WINDOW ============ -->
+    <dialog id="auth-dialog" aria-labelledby="auth-title">
+      <div class="dialog-head">
+        <h2 id="auth-title">Аккаунт</h2>
+        <button class="icon-btn" type="button" data-close="auth-dialog" aria-label="Закрыть окно">✕</button>
+      </div>
+
+      <div class="auth-tabs" role="tablist" aria-label="Вход или регистрация">
+        <button class="auth-tab is-active" type="button" role="tab" aria-selected="true" data-tab="register">Регистрация</button>
+        <button class="auth-tab" type="button" role="tab" aria-selected="false" data-tab="login">Вход</button>
+      </div>
+
+      <!-- Registration form -->
+      <form id="register-form" class="auth-form" novalidate>
+        <p class="form-message" id="register-message" role="alert" hidden></p>
+        <div class="field">
+          <label for="reg-name">Имя <span class="tip" tabindex="0" data-tip="Только буквы, без цифр. Минимум 2 символа.">?</span></label>
+          <input id="reg-name" type="text" autocomplete="name">
+          <p class="field-error" id="reg-name-error" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="reg-email">Электронная почта</label>
+          <input id="reg-email" type="email" autocomplete="email" placeholder="name@example.com">
+          <p class="field-error" id="reg-email-error" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="reg-phone">Телефон <span class="tip" tabindex="0" data-tip="Номер в международном формате, например +7 777 123 45 67.">?</span></label>
+          <input id="reg-phone" type="tel" autocomplete="tel" placeholder="+7 777 123 45 67">
+          <p class="field-error" id="reg-phone-error" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="reg-password">Пароль <span class="tip" tabindex="0" data-tip="Минимум 8 символов, хотя бы одна буква и одна цифра.">?</span></label>
+          <div class="password-row">
+            <input id="reg-password" type="password" autocomplete="new-password">
+            <button class="password-toggle" type="button" data-for="reg-password">Показать</button>
+          </div>
+          <div class="strength" id="strength" aria-live="polite"><span class="strength-bar"><i id="strength-fill"></i></span><small id="strength-text">Надёжность пароля</small></div>
+          <p class="field-error" id="reg-password-error" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="reg-password2">Повторите пароль</label>
+          <div class="password-row">
+            <input id="reg-password2" type="password" autocomplete="new-password">
+            <button class="password-toggle" type="button" data-for="reg-password2">Показать</button>
+          </div>
+          <p class="field-error" id="reg-password2-error" role="alert" hidden></p>
+        </div>
+        <label class="check"><input id="reg-terms" type="checkbox"> <span>Я принимаю условия демо-сервиса и согласен на хранение данных в браузере</span></label>
+        <p class="field-error" id="reg-terms-error" role="alert" hidden></p>
+        <button class="btn btn-primary" type="submit">Зарегистрироваться</button>
+      </form>
+
+      <!-- Login form -->
+      <form id="login-form" class="auth-form" novalidate hidden>
+        <p class="form-message" id="login-message" role="alert" hidden></p>
+        <div class="field">
+          <label for="login-email">Электронная почта</label>
+          <input id="login-email" type="email" autocomplete="email">
+          <p class="field-error" id="login-email-error" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="login-password">Пароль</label>
+          <div class="password-row">
+            <input id="login-password" type="password" autocomplete="current-password">
+            <button class="password-toggle" type="button" data-for="login-password">Показать</button>
+          </div>
+          <p class="field-error" id="login-password-error" role="alert" hidden></p>
+        </div>
+        <button class="btn btn-primary" type="submit">Войти</button>
+      </form>
+
+      <p class="auth-note">Демо-режим: данные хранятся только в этом браузере (localStorage), пароль — в виде хеша.</p>
+    </dialog>
+
+    <!-- ============ 8. PROFILE WINDOW ============ -->
+    <dialog id="profile-dialog" aria-labelledby="profile-title">
+      <div class="dialog-head">
+        <h2 id="profile-title">Профиль</h2>
+        <button class="icon-btn" type="button" data-close="profile-dialog" aria-label="Закрыть окно">✕</button>
+      </div>
+      <form id="profile-form" class="auth-form" novalidate>
+        <p class="form-message" id="profile-message" role="alert" hidden></p>
+        <div class="field"><label for="prof-email">Электронная почта</label><input id="prof-email" type="email" disabled></div>
+        <div class="field"><label for="prof-name">Имя</label><input id="prof-name" type="text" autocomplete="name"><p class="field-error" id="prof-name-error" role="alert" hidden></p></div>
+        <div class="field"><label for="prof-phone">Телефон</label><input id="prof-phone" type="tel" autocomplete="tel"><p class="field-error" id="prof-phone-error" role="alert" hidden></p></div>
+        <p class="auth-note" id="prof-since"></p>
+        <button class="btn btn-primary" type="submit">Сохранить</button>
+        <button class="btn btn-ghost btn-danger" id="delete-account" type="button">Удалить аккаунт</button>
+      </form>
+    </dialog>
+
+    <!-- Small message that appears for a few seconds -->
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <script src="app.js?v=4" defer></script>
+  </body>
+</html>
